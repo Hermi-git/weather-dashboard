@@ -14,7 +14,7 @@ function ErrorMessage({ message, onRetry }: ErrorMessageProps) {
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-sky-600 hover:bg-sky-50"
+          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-sky-700 transition-colors hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         >
           <RotateCw className="h-4 w-4" aria-hidden="true" />
           Try again
