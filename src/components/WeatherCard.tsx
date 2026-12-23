@@ -13,66 +13,78 @@ interface WeatherCardProps {
 function WeatherCard({ city, onRemove, onRetry }: WeatherCardProps) {
   const { weather, forecast } = city;
   const title = weather ? `${weather.name}, ${weather.sys.country}` : city.query;
+  const isLoading = city.status === 'loading';
+
+  const stats = weather
+    ? [
+        { label: 'Feels like', value: `${Math.round(weather.main.feels_like)}°C`, Icon: Thermometer, color: 'text-orange-500' },
+        { label: 'Humidity', value: `${weather.main.humidity}%`, Icon: Droplets, color: 'text-sky-500' },
+        { label: 'Wind', value: `${weather.wind.speed.toFixed(1)} m/s`, Icon: Wind, color: 'text-teal-600' },
+      ]
+    : [];
 
   return (
-    <article className="relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+    <article
+      aria-busy={isLoading}
+      className="relative flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md"
+    >
       <button
         type="button"
         onClick={() => onRemove(city.id)}
         aria-label={`Remove ${title}`}
-        className="absolute right-3 top-3 rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+        title="Remove city"
+        className="absolute right-3 top-3 rounded-full p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
 
-      <h2 className="pr-8 text-lg font-semibold text-gray-900">{title}</h2>
+      <h2 className="truncate pr-8 text-lg font-semibold text-gray-900" title={title}>
+        {title}
+      </h2>
 
       {city.status === 'error' && (
         <ErrorMessage message={city.error ?? 'Something went wrong.'} onRetry={onRetry && (() => onRetry(city.id))} />
       )}
 
-      {city.status === 'loading' && !weather && <LoadingSpinner />}
+      {isLoading && !weather && <LoadingSpinner />}
 
       {city.status !== 'error' && weather && (
-        <div className={city.status === 'loading' ? 'opacity-60' : undefined}>
-          <div className="mt-2 flex items-center gap-2">
+        <div className={`transition-opacity ${isLoading ? 'opacity-60' : ''}`}>
+          <div className="mt-3 flex items-center gap-4">
+            {/* Light sky background keeps white cloud icons visible */}
             <img
               src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`}
-              alt={weather.weather[0].description}
-              className="-ml-2 h-20 w-20"
+              alt=""
+              className="h-20 w-20 shrink-0 rounded-2xl bg-sky-100"
             />
-            <div>
-              <p className="text-5xl font-light text-gray-900">{Math.round(weather.main.temp)}°C</p>
-              <p className="capitalize text-gray-500">{weather.weather[0].description}</p>
+            <div className="min-w-0">
+              <p className="text-5xl font-light tracking-tight text-gray-900">{Math.round(weather.main.temp)}°C</p>
+              <p className="capitalize text-gray-600">{weather.weather[0].description}</p>
             </div>
           </div>
 
-          <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-            <div className="flex flex-col items-center gap-1 rounded-xl bg-gray-50 py-2">
-              <Thermometer className="h-4 w-4 text-orange-500" aria-hidden="true" />
-              <dt className="text-xs text-gray-500">Feels like</dt>
-              <dd className="font-medium text-gray-800">{Math.round(weather.main.feels_like)}°C</dd>
-            </div>
-            <div className="flex flex-col items-center gap-1 rounded-xl bg-gray-50 py-2">
-              <Droplets className="h-4 w-4 text-sky-500" aria-hidden="true" />
-              <dt className="text-xs text-gray-500">Humidity</dt>
-              <dd className="font-medium text-gray-800">{weather.main.humidity}%</dd>
-            </div>
-            <div className="flex flex-col items-center gap-1 rounded-xl bg-gray-50 py-2">
-              <Wind className="h-4 w-4 text-teal-500" aria-hidden="true" />
-              <dt className="text-xs text-gray-500">Wind</dt>
-              <dd className="font-medium text-gray-800">{weather.wind.speed.toFixed(1)} m/s</dd>
-            </div>
+          <dl className="mt-5 grid grid-cols-3 gap-2 text-sm">
+            {stats.map(({ label, value, Icon, color }) => (
+              <div key={label} className="flex flex-col items-center gap-1 rounded-xl bg-gray-50 px-1 py-2.5">
+                <Icon className={`h-4 w-4 ${color}`} aria-hidden="true" />
+                <dt className="text-xs text-gray-600">{label}</dt>
+                <dd className="font-semibold text-gray-900">{value}</dd>
+              </div>
+            ))}
           </dl>
 
           {forecast.length > 0 && (
-            <section className="mt-4">
-              <h3 className="mb-2 text-sm font-medium text-gray-600">{forecast.length}-day forecast</h3>
-              <div className="grid grid-cols-3 gap-2">
+            <section className="mt-5" aria-label={`${forecast.length}-day forecast for ${title}`}>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-600">
+                {forecast.length}-day forecast
+              </h3>
+              <ul className="grid grid-cols-3 gap-2">
                 {forecast.map((day) => (
-                  <ForecastCard key={day.date} day={day} />
+                  <li key={day.date}>
+                    <ForecastCard day={day} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
         </div>
