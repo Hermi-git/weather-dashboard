@@ -1,13 +1,49 @@
+import { RotateCw } from 'lucide-react';
+import EmptyState from './components/EmptyState';
+import SearchBar from './components/SearchBar';
+import WeatherCard from './components/WeatherCard';
+import { useWeatherDashboard } from './hooks/useWeatherDashboard';
+
 function App() {
+  const { cities, addCity, removeCity, refreshCity, refreshAll } = useWeatherDashboard();
+  const isLoading = cities.some((city) => city.status === 'loading');
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-bold text-center text-gray-900 my-8">
-          Weather Dashboard
-        </h1>
-        <p className="text-center text-gray-600">
-          Real-time weather application coming soon...
-        </p>
+    <div className="min-h-screen bg-gray-50">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+        <header className="mb-8 flex flex-col gap-6">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">Weather Dashboard</h1>
+              <p className="mt-1 text-gray-500">Real-time weather and 3-day forecasts for your cities.</p>
+            </div>
+            {cities.length > 0 && (
+              <button
+                type="button"
+                onClick={refreshAll}
+                disabled={isLoading}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-200 disabled:opacity-50"
+              >
+                <RotateCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <span className="hidden sm:inline">Refresh</span>
+                <span className="sr-only sm:hidden">Refresh all cities</span>
+              </button>
+            )}
+          </div>
+          <SearchBar onSearch={addCity} />
+        </header>
+
+        <main>
+          {cities.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {cities.map((city) => (
+                <WeatherCard key={city.id} city={city} onRemove={removeCity} onRetry={refreshCity} />
+              ))}
+            </div>
+          )}
+        </main>
       </div>
     </div>
   );
