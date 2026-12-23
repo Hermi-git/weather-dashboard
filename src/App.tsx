@@ -9,20 +9,20 @@ function App() {
   const isLoading = cities.some((city) => city.status === 'loading');
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+    <div className="flex min-h-screen flex-col bg-linear-to-b from-sky-50 to-gray-50">
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:py-12">
         <header className="mb-8 flex flex-col gap-6">
           <div className="flex items-end justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">Weather Dashboard</h1>
-              <p className="mt-1 text-gray-500">Real-time weather and 3-day forecasts for your cities.</p>
+              <p className="mt-1 text-gray-600">Real-time weather and 3-day forecasts for your cities.</p>
             </div>
             {cities.length > 0 && (
               <button
                 type="button"
                 onClick={refreshAll}
                 disabled={isLoading}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-200 disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-white hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RotateCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
                 <span className="hidden sm:inline">Refresh</span>
@@ -33,7 +33,7 @@ function App() {
           <SearchBar onSearch={addCity} />
         </header>
 
-        <main>
+        <main aria-live="polite">
           {cities.length === 0 ? (
             <EmptyState />
           ) : (
@@ -45,6 +45,18 @@ function App() {
           )}
         </main>
       </div>
+
+      <footer className="py-6 text-center text-sm text-gray-600">
+        Weather data from{' '}
+        <a
+          href="https://openweathermap.org/"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-sky-700 underline-offset-2 hover:underline"
+        >
+          OpenWeatherMap
+        </a>
+      </footer>
     </div>
   );
 }
