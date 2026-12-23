@@ -1,4 +1,4 @@
-import { Droplets, Thermometer, Wind, X } from 'lucide-react';
+import { Droplets, MapPin, Thermometer, Wind, X } from 'lucide-react';
 import type { CityWeather } from '../hooks/useWeatherDashboard';
 import ErrorMessage from './ErrorMessage';
 import ForecastCard from './ForecastCard';
@@ -26,7 +26,9 @@ function WeatherCard({ city, onRemove, onRetry }: WeatherCardProps) {
   return (
     <article
       aria-busy={isLoading}
-      className="relative flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md"
+      className={`relative flex min-w-0 flex-col rounded-2xl border bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md ${
+        city.isCurrentLocation ? 'border-sky-300 ring-1 ring-sky-200' : 'border-gray-200'
+      }`}
     >
       <button
         type="button"
@@ -37,6 +39,13 @@ function WeatherCard({ city, onRemove, onRetry }: WeatherCardProps) {
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
+
+      {city.isCurrentLocation && (
+        <p className="mb-1 inline-flex w-fit items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">
+          <MapPin className="h-3 w-3" aria-hidden="true" />
+          Current location
+        </p>
+      )}
 
       <h2 className="truncate pr-8 text-lg font-semibold text-gray-900" title={title}>
         {title}

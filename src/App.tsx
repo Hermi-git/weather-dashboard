@@ -1,12 +1,21 @@
-import { RotateCw } from 'lucide-react';
+import { LoaderCircle, MapPin, RotateCw } from 'lucide-react';
+import { useEffect } from 'react';
 import EmptyState from './components/EmptyState';
 import SearchBar from './components/SearchBar';
 import WeatherCard from './components/WeatherCard';
+import { useGeolocation } from './hooks/useGeolocation';
 import { useWeatherDashboard } from './hooks/useWeatherDashboard';
 
 function App() {
-  const { cities, addCity, removeCity, refreshCity, refreshAll } = useWeatherDashboard();
+  const { cities, addCity, addCurrentLocation, removeCity, refreshCity, refreshAll } = useWeatherDashboard();
+  const geo = useGeolocation();
   const isLoading = cities.some((city) => city.status === 'loading');
+  const hasLocationCard = cities.some((city) => city.isCurrentLocation);
+
+  // When the browser gives us a position, show its weather as the first card
+  useEffect(() => {
+    if (geo.coords) addCurrentLocation(geo.coords);
+  }, [geo.coords, addCurrentLocation]);
 
   return (
     <div className="flex min-h-screen flex-col bg-linear-to-b from-sky-50 to-gray-50">
@@ -31,6 +40,27 @@ function App() {
             )}
           </div>
           <SearchBar onSearch={addCity} />
+
+          {geo.isSupported && (
+            <div className="-mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              {!hasLocationCard && (
+                <button
+                  type="button"
+                  onClick={geo.requestLocation}
+                  disabled={geo.status === 'loading'}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-medium text-sky-700 transition-colors hover:bg-white hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {geo.status === 'loading' ? (
+                    <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {geo.status === 'loading' ? 'Finding your location...' : 'Use my current location'}
+                </button>
+              )}
+              {geo.error && !hasLocationCard && <p className="text-gray-600">{geo.error}</p>}
+            </div>
+          )}
         </header>
 
         <main aria-live="polite">
