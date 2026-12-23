@@ -67,9 +67,13 @@ function App() {
           {cities.length === 0 ? (
             <EmptyState />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            // Cards grow to fill each row, so every row is as wide as the search bar
+            // (1 card = full width, 2 = halves, up to 3 per row on large screens)
+            <div className="flex flex-wrap gap-5">
               {cities.map((city) => (
-                <WeatherCard key={city.id} city={city} onRemove={removeCity} onRetry={refreshCity} />
+                <div key={city.id} className="min-w-0 flex-[1_1_20rem]">
+                  <WeatherCard city={city} onRemove={removeCity} onRetry={refreshCity} />
+                </div>
               ))}
             </div>
           )}

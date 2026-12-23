@@ -26,7 +26,7 @@ function WeatherCard({ city, onRemove, onRetry }: WeatherCardProps) {
   return (
     <article
       aria-busy={isLoading}
-      className={`relative flex min-w-0 flex-col rounded-2xl border bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md ${
+      className={`@container relative flex h-full min-w-0 flex-col rounded-2xl border bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md ${
         city.isCurrentLocation ? 'border-sky-300 ring-1 ring-sky-200' : 'border-gray-200'
       }`}
     >
@@ -58,32 +58,37 @@ function WeatherCard({ city, onRemove, onRetry }: WeatherCardProps) {
       {isLoading && !weather && <LoadingSpinner />}
 
       {city.status !== 'error' && weather && (
-        <div className={`transition-opacity ${isLoading ? 'opacity-60' : ''}`}>
-          <div className="mt-3 flex items-center gap-4">
-            {/* Light sky background keeps white cloud icons visible */}
-            <img
-              src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`}
-              alt=""
-              className="h-20 w-20 shrink-0 rounded-2xl bg-sky-100"
-            />
-            <div className="min-w-0">
-              <p className="text-5xl font-light tracking-tight text-gray-900">{Math.round(weather.main.temp)}°C</p>
-              <p className="capitalize text-gray-600">{weather.weather[0].description}</p>
+        // When the card is wide (e.g. it's the only card), show current weather and forecast side by side
+        <div
+          className={`mt-3 grid gap-5 transition-opacity @2xl:grid-cols-2 @2xl:items-center @2xl:gap-8 ${isLoading ? 'opacity-60' : ''}`}
+        >
+          <div>
+            <div className="flex items-center gap-4">
+              {/* Light sky background keeps white cloud icons visible */}
+              <img
+                src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`}
+                alt=""
+                className="h-20 w-20 shrink-0 rounded-2xl bg-sky-100"
+              />
+              <div className="min-w-0">
+                <p className="text-5xl font-light tracking-tight text-gray-900">{Math.round(weather.main.temp)}°C</p>
+                <p className="capitalize text-gray-600">{weather.weather[0].description}</p>
+              </div>
             </div>
+
+            <dl className="mt-5 grid grid-cols-3 gap-2 text-sm">
+              {stats.map(({ label, value, Icon, color }) => (
+                <div key={label} className="flex flex-col items-center gap-1 rounded-xl bg-gray-50 px-1 py-2.5">
+                  <Icon className={`h-4 w-4 ${color}`} aria-hidden="true" />
+                  <dt className="text-xs text-gray-600">{label}</dt>
+                  <dd className="font-semibold text-gray-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <dl className="mt-5 grid grid-cols-3 gap-2 text-sm">
-            {stats.map(({ label, value, Icon, color }) => (
-              <div key={label} className="flex flex-col items-center gap-1 rounded-xl bg-gray-50 px-1 py-2.5">
-                <Icon className={`h-4 w-4 ${color}`} aria-hidden="true" />
-                <dt className="text-xs text-gray-600">{label}</dt>
-                <dd className="font-semibold text-gray-900">{value}</dd>
-              </div>
-            ))}
-          </dl>
-
           {forecast.length > 0 && (
-            <section className="mt-5" aria-label={`${forecast.length}-day forecast for ${title}`}>
+            <section aria-label={`${forecast.length}-day forecast for ${title}`}>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-600">
                 {forecast.length}-day forecast
               </h3>
